@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导数与微分直观展示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: #f0f7ff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #4a6ee0;
+        }
+
+        h1 {
+            color: #2c3e6d;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #5a7bd5;
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .main-content {
+            flex: 3;
+            min-width: 300px;
+        }
+
+        .sidebar {
+            flex: 2;
+            min-width: 280px;
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .canvas-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        #graphCanvas {
+            width: 100%;
+            height: 400px;
+            display: block;
+            border: 1px solid #e0e7ff;
+            border-radius: 8px;
+            background-color: #f8fbff;
+        }
+
+        .control-panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group h3 {
+            color: #2c3e6d;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group h3 i {
+            color: #4a6ee0;
+        }
+
+        .function-tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e7ff;
+            margin-bottom: 15px;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: #4a6ee0;
+        }
+
+        .tab-btn.active {
+            color: #4a6ee0;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: #4a6ee0;
+            border-radius: 3px 3px 0 0;
+        }
+
+        .function-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .func-btn {
+            padding: 12px;
+            border: 2px solid #e0e7ff;
+            background-color: #f8fbff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #3d5ab6;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .func-btn:hover {
+            background-color: #eef2ff;
+            border-color: #4a6ee0;
+        }
+
+        .func-btn.active {
+            background-color: #4a6ee0;
+            color: white;
+            border-color: #4a6ee0;
+        }
+
+        .custom-function-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .custom-function-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e7ff;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .custom-function-input input:focus {
+            border-color: #4a6ee0;
+        }
+
+        .custom-function-input button {
+            padding: 12px 20px;
+            background-color: #4a6ee0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .custom-function-input button:hover {
+            background-color: #3a5ac8;
+        }
+
+        .function-examples {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .function-examples p {
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .function-examples ul {
+            padding-left: 20px;
+            list-style-type: none;
+        }
+
+        .function-examples li {
+            margin-bottom: 3px;
+            display: inline-block;
+            margin-right: 10px;
+            background-color: #eef2ff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .function-examples li:hover {
+            background-color: #dbe4ff;
+        }
+
+        .slider-container {
+            margin-bottom: 15px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .slider-label span {
+            color: #2c3e6d;
+            font-weight: 600;
+        }
+
+        .slider-label .value {
+            color: #4a6ee0;
+            font-weight: 700;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #e0e7ff;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4a6ee0;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-box {
+            background-color: #eef7ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #4a6ee0;
+        }
+
+        .info-box h3 {
+            color: #2c3e6d;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-box p {
+            color: #444;
+            margin-bottom: 10px;
+        }
+
+        .formula {
+            font-family: 'Cambria Math', serif;
+            font-size: 1.4rem;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            border: 1px dashed #4a6ee0;
+        }
+
+        .special-note {
+            background-color: #fff0e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 5px solid #ff9800;
+        }
+
+        .special-note h4 {
+            color: #e65100;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-container {
+            margin-top: 20px;
+        }
+
+        .step {
+            display: flex;
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #4a6ee0;
+        }
+
+        .step-number {
+            background-color: #4a6ee0;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            color: #2c3e6d;
+            margin-bottom: 8px;
+        }
+
+        .step-content p {
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        .example {
+            background-color: #fff8e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #ffb74d;
+        }
+
+        .example h3 {
+            color: #e65100;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .example p {
+            margin-bottom: 10px;
+        }
+
+        .btn-calculate {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #4a6ee0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-calculate:hover {
+            background-color: #3a5ac8;
+        }
+
+        .result-box {
+            background-color: #f0f9f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #4caf50;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .error-box {
+            background-color: #ffe6e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 5px solid #ff6b6b;
+            display: none;
+        }
+
+        .error-box.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .error-title {
+            color: #d32f2f;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .result-title {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-content {
+            font-size: 1.1rem;
+        }
+
+        .highlight {
+            color: #4a6ee0;
+            font-weight: 700;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e7ff;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .function-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .function-tabs {
+                flex-wrap: wrap;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <header>
+        <h1>导数与微分直观展示</h1>
+        <div class="subtitle">支持e和ln函数的导数可视化工具</div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="graphCanvas" width="800" height="400"></canvas>
+            </div>
+
+            <div class="control-panel">
+                <div class="function-tabs">
+                    <button class="tab-btn active" data-tab="basic">基本函数</button>
+                    <button class="tab-btn" data-tab="e-ln">e与ln函数</button>
+                    <button class="tab-btn" data-tab="custom">自定义函数</button>
+                </div>
+
+                <div id="basic-functions" class="function-tab-content">
+                    <div class="function-selector">
+                        <div class="func-btn active" data-func="x^2">x²</div>
+                        <div class="func-btn" data-func="x^3">x³</div>
+                        <div class="func-btn" data-func="sin(x)">sin(x)</div>
+                        <div class="func-btn" data-func="cos(x)">cos(x)</div>
+                        <div class="func-btn" data-func="1/x">1/x</div>
+                        <div class="func-btn" data-func="sqrt(x)">√x</div>
+                    </div>
+                </div>
+
+                <div id="e-ln-functions" class="function-tab-content" style="display: none;">
+                    <div class="function-selector">
+                        <div class="func-btn" data-func="exp(x)">e^x</div>
+                        <div class="func-btn" data-func="exp(-x)">e^(-x)</div>
+                        <div class="func-btn" data-func="log(x)">ln(x)</div>
+                        <div class="func-btn" data-func="log(x+1)">ln(x+1)</div>
+                        <div class="func-btn" data-func="x*exp(x)">x·e^x</div>
+                        <div class="func-btn" data-func="exp(x)*sin(x)">e^x·sin(x)</div>
+                    </div>
+                </div>
+
+                <div id="custom-functions" class="function-tab-content" style="display: none;">
+                    <div class="custom-function-input">
+                        <input type="text" id="customFunctionInput" placeholder="输入函数表达式，例如: e^x * ln(x+1)">
+                        <button id="applyCustomFunction">应用</button>
+                    </div>
+
+                    <div class="function-examples">
+                        <p>e和ln相关示例:</p>
+                        <ul id="e-ln-examples">
+                            <!-- 动态添加示例 -->
+                        </ul>
+                        <p>其他示例:</p>
+                        <ul id="other-examples">
+                            <!-- 动态添加示例 -->
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="special-note">
+                    <h4><i class="fas fa-info-circle"></i> e和ln函数的重要性质</h4>
+                    <p><strong>e^x 的导数:</strong> (e^x)' = e^x</p>
+                    <p><strong>ln(x) 的导数:</strong> (ln x)' = 1/x</p>
+                    <p><strong>重要公式:</strong> ln(e^x) = x, e^(ln x) = x (x>0)</p>
+                </div>
+
+                <div class="control-group">
+                    <h3><i class="fas fa-sliders-h"></i> 观察点控制</h3>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>观察点 x 坐标:</span>
+                            <span class="value" id="xValue">1.0</span>
+                        </div>
+                        <input type="range" min="0.1" max="3" step="0.1" value="1" class="slider" id="xSlider">
+                    </div>
+
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Δx 大小:</span>
+                            <span class="value" id="dxValue">0.5</span>
+                        </div>
+                        <input type="range" min="0.1" max="2" step="0.1" value="0.5" class="slider" id="dxSlider">
+                    </div>
+                </div>
+
+                <button class="btn-calculate" id="calculateBtn">
+                    <i class="fas fa-calculator"></i> 计算导数
+                </button>
+
+                <div class="result-box" id="resultBox">
+                    <div class="result-title">
+                        <i class="fas fa-check-circle"></i> 计算结果
+                    </div>
+                    <div class="result-content">
+                        <p>在点 x = <span class="highlight" id="resultX">1</span> 处：</p>
+                        <p>函数值 f(x) = <span class="highlight" id="resultFx">1</span></p>
+                        <p>导数值 f'(x) ≈ <span class="highlight" id="resultDerivative">2</span></p>
+                        <p>切线方程: y = <span class="highlight" id="tangentEquation">2x-1</span></p>
+                        <p>当前函数: f(x) = <span class="highlight" id="currentFunctionDisplay">x^2</span></p>
+                    </div>
+                </div>
+
+                <div class="error-box" id="errorBox">
+                    <div class="error-title">
+                        <i class="fas fa-exclamation-triangle"></i> 输入错误
+                    </div>
+                    <div class="error-content" id="errorContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="info-box">
+                <h3><i class="fas fa-lightbulb"></i> e和ln函数导数的几何意义</h3>
+                <p><strong>指数函数 e^x:</strong> 其导数等于自身，这在所有函数中是独特的。几何上，e^x在任何点处的切线斜率都等于该点的函数值。</p>
+                <div class="formula">
+                    (e^x)' = e^x
+                </div>
+                <p><strong>自然对数 ln(x):</strong> 其导数为 1/x，表示对数函数的增长率与x成反比。当x增大时，ln(x)的增长越来越缓慢。</p>
+                <div class="formula">
+                    (ln x)' = 1/x
+                </div>
+                <p>在图中，您可以看到：</p>
+                <ul style="padding-left: 20px; margin-top: 10px;">
+                    <li>蓝色曲线：函数 f(x) 的图像</li>
+                    <li>红色点：观察点 (x₀, f(x₀))</li>
+                    <li>绿色直线：函数在观察点处的切线</li>
+                    <li><strong>紫色直线：割线（通过观察点和邻近点的直线）</strong></li>
+                </ul>
+            </div>
+
+            <div class="step-container">
+                <h3 style="color: #2c3e6d; margin-bottom: 15px;"><i class="fas fa-list-ol"></i> e和ln函数导数特点</h3>
+
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>e^x 的独特性质</h4>
+                        <p>指数函数e^x的导数等于自身，因此它的图像上每一点的切线斜率都等于该点的函数值。</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>ln(x) 的增长特性</h4>
+                        <p>自然对数函数ln(x)的导数为1/x，当x增大时，导数趋近于0，说明对数函数增长非常缓慢。</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>链式法则应用</h4>
+                        <p>对于复合函数如e^(2x)或ln(x²)，需要使用链式法则求导：</p>
+                        <p>(e^(2x))' = 2e^(2x)，(ln(x²))' = 2/x</p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>乘积与商的导数</h4>
+                        <p>对于e^x·ln(x)等乘积函数，使用乘积法则：(uv)' = u'v + uv'</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="example">
+                <h3><i class="fas fa-pen-alt"></i> e和ln函数求导示例</h3>
+                <p><strong>示例1: f(x) = e^(2x)</strong></p>
+                <p>设 u = 2x，则 f(x) = e^u</p>
+                <p>f'(x) = e^u · u' = e^(2x) · 2 = 2e^(2x)</p>
+
+                <p><strong>示例2: f(x) = ln(3x+1)</strong></p>
+                <p>设 u = 3x+1，则 f(x) = ln u</p>
+                <p>f'(x) = (1/u) · u' = 1/(3x+1) · 3 = 3/(3x+1)</p>
+
+                <p><strong>示例3: f(x) = x·e^x</strong></p>
+                <p>使用乘积法则: (uv)' = u'v + uv'</p>
+                <p>f'(x) = 1·e^x + x·e^x = e^x(1+x)</p>
+
+                <p><strong>示例4: f(x) = e^x / x</strong></p>
+                <p>使用商的法则: (u/v)' = (u'v - uv')/v²</p>
+                <p>f'(x) = (e^x·x - e^x·1)/x² = e^x(x-1)/x²</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>高二数学知识点直观展示</p>
+    </footer>
+
+    <script>
+        // 获取Canvas和上下文
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 绘图参数
+        const width = canvas.width;
+        const height = canvas.height;
+        const padding = 40;
+        const graphWidth = width - 2 * padding;
+        const graphHeight = height - 2 * padding;
+
+        // 坐标轴比例
+        let xScale = graphWidth / 6;  // x轴从-3到3
+        let yScale = graphHeight / 6; // y轴从-3到3
+
+        // 当前选择的函数和观察点
+        let currentFunction = 'x^2';
+        let customFunctionExpression = '';
+        let isCustomFunction = false;
+        let x0 = 1.0;  // 观察点x坐标（默认为1，适合e和ln函数）
+        let dx = 0.5;  // Δx大小
+
+        // 预设函数定义（包含e和ln相关函数）
+        const functions = {
+            // 基本函数
+            'x^2': {
+                func: x => x * x,
+                derivative: x => 2 * x,
+                name: 'x²',
+                display: 'x^2'
+            },
+            'x^3': {
+                func: x => x * x * x,
+                derivative: x => 3 * x * x,
+                name: 'x³',
+                display: 'x^3'
+            },
+            'sin(x)': {
+                func: x => Math.sin(x),
+                derivative: x => Math.cos(x),
+                name: 'sin(x)',
+                display: 'sin(x)'
+            },
+            'cos(x)': {
+                func: x => Math.cos(x),
+                derivative: x => -Math.sin(x),
+                name: 'cos(x)',
+                display: 'cos(x)'
+            },
+            '1/x': {
+                func: x => x !== 0 ? 1 / x : 0,
+                derivative: x => x !== 0 ? -1 / (x * x) : 0,
+                name: '1/x',
+                display: '1/x'
+            },
+            'sqrt(x)': {
+                func: x => x >= 0 ? Math.sqrt(x) : 0,
+                derivative: x => x > 0 ? 1 / (2 * Math.sqrt(x)) : 0,
+                name: '√x',
+                display: 'sqrt(x)'
+            },
+            // e和ln相关函数
+            'exp(x)': {
+                func: x => Math.exp(x),
+                derivative: x => Math.exp(x),
+                name: 'e^x',
+                display: 'e^x'
+            },
+            'exp(-x)': {
+                func: x => Math.exp(-x),
+                derivative: x => -Math.exp(-x),
+                name: 'e^(-x)',
+                display: 'e^(-x)'
+            },
+            'log(x)': {
+                func: x => x > 0 ? Math.log(x) : 0,
+                derivative: x => x > 0 ? 1 / x : 0,
+                name: 'ln(x)',
+                display: 'ln(x)'
+            },
+            'log(x+1)': {
+                func: x => x > -1 ? Math.log(x + 1) : 0,
+                derivative: x => x > -1 ? 1 / (x + 1) : 0,
+                name: 'ln(x+1)',
+                display: 'ln(x+1)'
+            },
+            'x*exp(x)': {
+                func: x => x * Math.exp(x),
+                derivative: x => Math.exp(x) * (1 + x),
+                name: 'x·e^x',
+                display: 'x·e^x'
+            },
+            'exp(x)*sin(x)': {
+                func: x => Math.exp(x) * Math.sin(x),
+                derivative: x => Math.exp(x) * (Math.sin(x) + Math.cos(x)),
+                name: 'e^x·sin(x)',
+                display: 'e^x·sin(x)'
+            }
+        };
+
+        // 自定义函数解析和计算
+        function parseCustomFunction(expression) {
+            // 安全地解析数学表达式
+            try {
+                // 预处理表达式
+                let expr = expression
+                    .replace(/\^/g, '**') // 将^替换为**
+                    .replace(/sin\(/g, 'Math.sin(')
+                    .replace(/cos\(/g, 'Math.cos(')
+                    .replace(/tan\(/g, 'Math.tan(')
+                    .replace(/log\(/g, 'Math.log(')
+                    .replace(/ln\(/g, 'Math.log(')
+                    .replace(/exp\(/g, 'Math.exp(')
+                    .replace(/sqrt\(/g, 'Math.sqrt(')
+                    .replace(/abs\(/g, 'Math.abs(')
+                    .replace(/pi/g, 'Math.PI')
+                    .replace(/\be\b/g, 'Math.E'); // 将e替换为Math.E
+
+                // 创建函数
+                const func = new Function('x', `
+                    try {
+                        return ${expr};
+                    } catch (e) {
+                        return NaN;
+                    }
+                `);
+
+                // 测试函数
+                const testValue = func(1);
+                if (isNaN(testValue) && testValue !== testValue) {
+                    throw new Error('函数计算返回NaN');
+                }
+
+                return func;
+            } catch (error) {
+                throw new Error(`无法解析函数表达式: ${error.message}`);
+            }
+        }
+
+        // 数值计算导数
+        function numericalDerivative(f, x, h = 0.0001) {
+            return (f(x + h) - f(x)) / h;
+        }
+
+        // 初始化UI元素
+        const xSlider = document.getElementById('xSlider');
+        const dxSlider = document.getElementById('dxSlider');
+        const xValue = document.getElementById('xValue');
+        const dxValue = document.getElementById('dxValue');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultBox = document.getElementById('resultBox');
+        const errorBox = document.getElementById('errorBox');
+        const errorContent = document.getElementById('errorContent');
+        const resultX = document.getElementById('resultX');
+        const resultFx = document.getElementById('resultFx');
+        const resultDerivative = document.getElementById('resultDerivative');
+        const tangentEquation = document.getElementById('tangentEquation');
+        const currentFunctionDisplay = document.getElementById('currentFunctionDisplay');
+        const customFunctionInput = document.getElementById('customFunctionInput');
+        const applyCustomFunctionBtn = document.getElementById('applyCustomFunction');
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const eLnExamples = document.getElementById('e-ln-examples');
+        const otherExamples = document.getElementById('other-examples');
+
+        // e和ln相关示例
+        const eLnExampleList = [
+            'e^x',
+            'e^(-x)',
+            'ln(x)',
+            'ln(x+1)',
+            'e^(2*x)',
+            'ln(x^2)',
+            'x*e^x',
+            'e^x/x',
+            'ln(x)/x',
+            'e^x*ln(x)',
+            'ln(e^x+1)',
+            'e^(ln(x+1))'
+        ];
+
+        // 其他示例
+        const otherExampleList = [
+            'x^2 + 3*x - 5',
+            'sin(x) + cos(x)',
+            'x^3 - 2*x^2 + x',
+            'exp(-x)*sin(x)',
+            '1/(1+x^2)',
+            'sqrt(4-x^2)'
+        ];
+
+        // 初始化示例列表
+        function initExamples() {
+            // 清空现有示例
+            eLnExamples.innerHTML = '';
+            otherExamples.innerHTML = '';
+
+            // 添加e和ln示例
+            eLnExampleList.forEach(example => {
+                const li = document.createElement('li');
+                li.textContent = example;
+                li.addEventListener('click', function () {
+                    customFunctionInput.value = example;
+                    applyCustomFunctionBtn.click();
+                });
+                eLnExamples.appendChild(li);
+            });
+
+            // 添加其他示例
+            otherExampleList.forEach(example => {
+                const li = document.createElement('li');
+                li.textContent = example;
+                li.addEventListener('click', function () {
+                    customFunctionInput.value = example;
+                    applyCustomFunctionBtn.click();
+                });
+                otherExamples.appendChild(li);
+            });
+        }
+
+        // 标签切换功能
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                // 更新活动标签
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+
+                // 显示对应的内容
+                const tabId = this.getAttribute('data-tab');
+                document.querySelectorAll('.function-tab-content').forEach(content => {
+                    content.style.display = 'none';
+                });
+
+                document.getElementById(`${tabId}-functions`).style.display = 'block';
+
+                // 如果切换到自定义标签，聚焦输入框
+                if (tabId === 'custom') {
+                    customFunctionInput.focus();
+                }
+            });
+        });
+
+        // 函数按钮事件（适用于所有标签页的函数按钮）
+        document.addEventListener('click', function (e) {
+            if (e.target.classList.contains('func-btn')) {
+                // 更新活动按钮
+                document.querySelectorAll('.func-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+
+                // 更新当前函数
+                currentFunction = e.target.getAttribute('data-func');
+                isCustomFunction = false;
+
+                // 重新绘制
+                drawGraph();
+                calculateAndShowResult();
+
+                // 更新当前函数显示
+                currentFunctionDisplay.textContent = functions[currentFunction].display;
+            }
+        });
+
+        // 应用自定义函数按钮事件
+        applyCustomFunctionBtn.addEventListener('click', function () {
+            const expression = customFunctionInput.value.trim();
+            if (!expression) {
+                showError('请输入函数表达式');
+                return;
+            }
+
+            try {
+                // 解析自定义函数
+                const customFunc = parseCustomFunction(expression);
+
+                // 更新当前函数
+                customFunctionExpression = expression;
+                isCustomFunction = true;
+
+                // 隐藏错误框
+                hideError();
+
+                // 重新绘制
+                drawGraph();
+                calculateAndShowResult();
+
+                // 更新当前函数显示
+                currentFunctionDisplay.textContent = expression;
+
+                // 切换到自定义标签
+                document.querySelector('[data-tab="custom"]').click();
+            } catch (error) {
+                showError(error.message);
+            }
+        });
+
+        // 自定义函数输入框回车事件
+        customFunctionInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                applyCustomFunctionBtn.click();
+            }
+        });
+
+        // 滑块事件
+        xSlider.addEventListener('input', function () {
+            x0 = parseFloat(this.value);
+            xValue.textContent = x0.toFixed(1);
+            drawGraph();
+        });
+
+        dxSlider.addEventListener('input', function () {
+            dx = parseFloat(this.value);
+            dxValue.textContent = dx.toFixed(1);
+            drawGraph();
+        });
+
+        // 计算按钮事件
+        calculateBtn.addEventListener('click', function () {
+            calculateAndShowResult();
+        });
+
+        // 错误处理函数
+        function showError(message) {
+            errorContent.textContent = message;
+            errorBox.classList.add('show');
+            resultBox.classList.remove('show');
+        }
+
+        function hideError() {
+            errorBox.classList.remove('show');
+        }
+
+        // 坐标转换函数
+        function toScreenX(x) {
+            return padding + (x + 3) * xScale;
+        }
+
+        function toScreenY(y) {
+            return height - padding - (y + 3) * yScale;
+        }
+
+        function toGraphX(sx) {
+            return (sx - padding) / xScale - 3;
+        }
+
+        function toGraphY(sy) {
+            return (height - sy - padding) / yScale - 3;
+        }
+
+        // 调整坐标轴范围以适应不同函数
+        function adjustAxesForFunction(funcName) {
+            // 对于e^x等增长快速的函数，调整y轴范围
+            if (funcName.includes('exp') && !funcName.includes('exp(-')) {
+                // e^x增长很快，调整y轴显示范围
+                yScale = graphHeight / 20; // y轴从-10到10
+            } else if (funcName === 'log(x)' || funcName === 'log(x+1)') {
+                // ln函数定义域有限制
+                xScale = graphWidth / 6; // x轴从-3到3
+                yScale = graphHeight / 6; // y轴从-3到3
+            } else {
+                // 默认范围
+                xScale = graphWidth / 6;
+                yScale = graphHeight / 6;
+            }
+        }
+
+        // 绘制坐标轴
+        function drawAxes() {
+            ctx.clearRect(0, 0, width, height);
+
+            // 设置样式
+            ctx.strokeStyle = '#aaa';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+
+            // 绘制x轴
+            ctx.beginPath();
+            ctx.moveTo(padding, height - padding);
+            ctx.lineTo(width - padding, height - padding);
+            ctx.stroke();
+
+            // 绘制y轴
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, height - padding);
+            ctx.stroke();
+
+            // 绘制x轴刻度
+            for (let x = -3; x <= 3; x++) {
+                const sx = toScreenX(x);
+                ctx.beginPath();
+                ctx.moveTo(sx, height - padding - 5);
+                ctx.lineTo(sx, height - padding + 5);
+                ctx.stroke();
+
+                // 刻度标签
+                if (x !== 0) {
+                    ctx.fillText(x, sx - 5, height - padding + 20);
+                } else {
+                    ctx.fillText('0', sx - 5, height - padding + 20);
+                }
+            }
+
+            // 绘制y轴刻度
+            const yMin = -10;
+            const yMax = 10;
+            const yStep = 2;
+
+            for (let y = yMin; y <= yMax; y += yStep) {
+                const sy = toScreenY(y);
+                ctx.beginPath();
+                ctx.moveTo(padding - 5, sy);
+                ctx.lineTo(padding + 5, sy);
+                ctx.stroke();
+
+                // 刻度标签
+                if (y !== 0) {
+                    ctx.fillText(y, padding - 25, sy + 5);
+                }
+            }
+
+            // 坐标轴标签
+            ctx.font = '16px Arial';
+            ctx.fillText('x', width - padding + 10, height - padding + 5);
+            ctx.fillText('y', padding - 10, padding - 10);
+        }
+
+        // 绘制函数图像
+        function drawFunction() {
+            let func;
+            let funcName;
+
+            if (isCustomFunction && customFunctionExpression) {
+                try {
+                    func = parseCustomFunction(customFunctionExpression);
+                    funcName = customFunctionExpression;
+                } catch (error) {
+                    showError(error.message);
+                    return;
+                }
+            } else {
+                func = functions[currentFunction].func;
+                funcName = functions[currentFunction].name;
+            }
+
+            // 根据函数类型调整坐标轴
+            adjustAxesForFunction(currentFunction);
+
+            ctx.strokeStyle = '#4a6ee0';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+
+            // 绘制函数曲线
+            let firstPoint = true;
+            for (let sx = 0; sx <= graphWidth; sx++) {
+                const x = toGraphX(padding + sx);
+                let y;
+
+                try {
+                    y = func(x);
+
+                    // 检查y是否在合理范围内
+                    if (isNaN(y) || y < -20 || y > 20) {
+                        // 如果遇到无效点，断开路径
+                        firstPoint = true;
+                        continue;
+                    }
+
+                    const sy = toScreenY(y);
+
+                    if (firstPoint) {
+                        ctx.moveTo(padding + sx, sy);
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(padding + sx, sy);
+                    }
+                } catch (e) {
+                    // 如果遇到错误，断开路径
+                    firstPoint = true;
+                }
+            }
+
+            ctx.stroke();
+
+            // 添加函数名称标签
+            ctx.fillStyle = '#4a6ee0';
+            ctx.font = 'bold 18px Arial';
+            const displayName = isCustomFunction ?
+                `f(x) = ${customFunctionExpression.substring(0, 20)}${customFunctionExpression.length > 20 ? '...' : ''}` :
+                `f(x) = ${funcName}`;
+            ctx.fillText(displayName, width - padding - 150, padding + 30);
+        }
+
+        // 绘制观察点、割线和切线
+        function drawPointAndTangent() {
+            let func;
+            let derivative;
+
+            if (isCustomFunction && customFunctionExpression) {
+                try {
+                    func = parseCustomFunction(customFunctionExpression);
+                    // 自定义函数使用数值导数
+                    derivative = x => numericalDerivative(func, x);
+                } catch (error) {
+                    return;
+                }
+            } else {
+                func = functions[currentFunction].func;
+                derivative = functions[currentFunction].derivative;
+            }
+
+            // 计算观察点的函数值和导数值
+            let y0, slope;
+            try {
+                y0 = func(x0);
+                slope = derivative(x0);
+
+                if (isNaN(y0) || isNaN(slope)) {
+                    // 如果计算失败，不绘制点和切线
+                    return;
+                }
+            } catch (e) {
+                // 如果计算失败，不绘制点和切线
+                return;
+            }
+
+            // 绘制观察点
+            const sx0 = toScreenX(x0);
+            const sy0 = toScreenY(y0);
+
+            ctx.fillStyle = '#e74c3c';
+            ctx.beginPath();
+            ctx.arc(sx0, sy0, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 计算另一个点（观察点+Δx）
+            const x1 = x0 + dx;
+            let y1;
+            try {
+                y1 = func(x1);
+                if (isNaN(y1)) {
+                    // 如果计算失败，不绘制另一个点和割线
+                    y1 = y0;
+                }
+            } catch (e) {
+                y1 = y0;
+            }
+
+            const sx1 = toScreenX(x1);
+            const sy1 = toScreenY(y1);
+
+            // 绘制另一个点
+            ctx.fillStyle = '#f39c12';
+            ctx.beginPath();
+            ctx.arc(sx1, sy1, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Δx线段 (水平)
+            ctx.strokeStyle = '#95a5a6';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(sx0, sy0);
+            ctx.lineTo(sx1, sy0);
+            ctx.stroke();
+
+            // Δy线段 (垂直)
+            ctx.beginPath();
+            ctx.moveTo(sx1, sy0);
+            ctx.lineTo(sx1, sy1);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+
+            // 绘制割线（通过观察点和另一个点的直线）
+            ctx.strokeStyle = '#9b59b6';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+
+            // 计算割线的斜率
+            const secantSlope = (y1 - y0) / dx;
+
+            // 为了展示完整的割线，我们将其延长
+            const secantX1 = x0 - 1.5;
+            const secantY1 = y0 + secantSlope * (secantX1 - x0);
+            const secantX2 = x0 + 1.5;
+            const secantY2 = y0 + secantSlope * (secantX2 - x0);
+
+            ctx.moveTo(toScreenX(secantX1), toScreenY(secantY1));
+            ctx.lineTo(toScreenX(secantX2), toScreenY(secantY2));
+            ctx.stroke();
+
+            // 绘制切线
+            ctx.strokeStyle = '#27ae60';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+
+            // 计算切线的两个端点
+            const tangentX1 = x0 - 1.5;
+            const tangentY1 = y0 + slope * (tangentX1 - x0);
+            const tangentX2 = x0 + 1.5;
+            const tangentY2 = y0 + slope * (tangentX2 - x0);
+
+            ctx.moveTo(toScreenX(tangentX1), toScreenY(tangentY1));
+            ctx.lineTo(toScreenX(tangentX2), toScreenY(tangentY2));
+            ctx.stroke();
+
+            // 添加观察点标签
+            ctx.fillStyle = '#2c3e6d';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText(`(${x0.toFixed(1)}, ${y0.toFixed(2)})`, sx0 + 10, sy0 - 10);
+
+            // 添加Δx和Δy标签
+            ctx.fillStyle = '#7f8c8d';
+            ctx.font = '14px Arial';
+
+            // Δx标签
+            const midX = (sx0 + sx1) / 2;
+            ctx.fillText(`Δx = ${dx.toFixed(1)}`, midX, sy0 + 20);
+
+            // Δy标签
+            const midY = (sy0 + sy1) / 2;
+            ctx.fillText(`Δy = ${(y1 - y0).toFixed(2)}`, sx1 + 10, midY);
+
+            // 添加斜率标签
+            ctx.fillStyle = '#27ae60';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText(`切线斜率 = ${slope.toFixed(2)}`, sx0 - 40, sy0 - 40);
+
+            // 添加割线斜率标签
+            ctx.fillStyle = '#9b59b6';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText(`割线斜率 ≈ ${secantSlope.toFixed(2)}`, sx0 - 40, sy0 - 70);
+        }
+
+        // 绘制图例
+        function drawLegend() {
+            const legendX = width - padding - 180;
+            const legendY = padding + 60;
+
+            ctx.font = '14px Arial';
+
+            // 函数曲线
+            ctx.strokeStyle = '#4a6ee0';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(legendX, legendY);
+            ctx.lineTo(legendX + 30, legendY);
+            ctx.stroke();
+            ctx.fillStyle = '#333';
+            ctx.fillText('函数 f(x)', legendX + 40, legendY + 5);
+
+            // 切线
+            ctx.strokeStyle = '#27ae60';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(legendX, legendY + 25);
+            ctx.lineTo(legendX + 30, legendY + 25);
+            ctx.stroke();
+            ctx.fillStyle = '#333';
+            ctx.fillText('切线', legendX + 40, legendY + 30);
+
+            // 割线
+            ctx.strokeStyle = '#9b59b6';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(legendX, legendY + 50);
+            ctx.lineTo(legendX + 30, legendY + 50);
+            ctx.stroke();
+            ctx.fillStyle = '#333';
+            ctx.fillText('割线', legendX + 40, legendY + 55);
+
+            // 观察点
+            ctx.fillStyle = '#e74c3c';
+            ctx.beginPath();
+            ctx.arc(legendX + 15, legendY + 75, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#333';
+            ctx.fillText('观察点 (x₀, f(x₀))', legendX + 40, legendY + 80);
+
+            // 另一个点
+            ctx.fillStyle = '#f39c12';
+            ctx.beginPath();
+            ctx.arc(legendX + 15, legendY + 100, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#333';
+            ctx.fillText('邻近点 (x₀+Δx, f(x₀+Δx))', legendX + 40, legendY + 105);
+        }
+
+        // 绘制完整图形
+        function drawGraph() {
+            drawAxes();
+            drawFunction();
+            drawPointAndTangent();
+            drawLegend();
+        }
+
+        // 计算并显示结果
+        function calculateAndShowResult() {
+            hideError();
+
+            let func;
+            let derivative;
+
+            if (isCustomFunction && customFunctionExpression) {
+                try {
+                    func = parseCustomFunction(customFunctionExpression);
+                    // 自定义函数使用数值导数
+                    derivative = x => numericalDerivative(func, x);
+                } catch (error) {
+                    showError(error.message);
+                    return;
+                }
+            } else {
+                func = functions[currentFunction].func;
+                derivative = functions[currentFunction].derivative;
+            }
+
+            let y0, slope;
+            try {
+                y0 = func(x0);
+                slope = derivative(x0);
+
+                if (isNaN(y0) || isNaN(slope)) {
+                    showError(`无法计算函数在 x = ${x0.toFixed(2)} 处的值或导数`);
+                    return;
+                }
+            } catch (e) {
+                showError(`计算错误: ${e.message}`);
+                return;
+            }
+
+            // 更新结果文本
+            resultX.textContent = x0.toFixed(2);
+            resultFx.textContent = y0.toFixed(4);
+            resultDerivative.textContent = slope.toFixed(4);
+
+            // 切线方程: y - y0 = m(x - x0) => y = m(x - x0) + y0
+            let equation;
+            if (x0 === 0) {
+                equation = `${slope.toFixed(2)}x + ${y0.toFixed(2)}`;
+            } else {
+                const intercept = y0 - slope * x0;
+                equation = `${slope.toFixed(2)}x ${intercept >= 0 ? '+' : ''} ${intercept.toFixed(2)}`;
+            }
+            tangentEquation.textContent = equation;
+
+            // 显示结果框
+            resultBox.classList.add('show');
+        }
+
+        // 初始化
+        window.addEventListener('load', function () {
+            // 初始化示例
+            initExamples();
+
+            // 绘制图形并计算
+            drawGraph();
+            calculateAndShowResult();
+
+            // 初始化当前函数显示
+            currentFunctionDisplay.textContent = functions[currentFunction].display;
+
+            // 设置初始观察点x值显示
+            xValue.textContent = x0.toFixed(1);
+            dxValue.textContent = dx.toFixed(1);
+        });
+    </script>
+</body>
+
+</html>
